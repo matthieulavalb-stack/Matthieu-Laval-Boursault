@@ -205,7 +205,9 @@
     <!-- data-page = identifiant de la page (voir les <section class="page-sec"> plus bas) -->
     <ul class="group">
       <li><a href="#/crible" data-page="crible">Crible</a></li>
+      <!-- EN PAUSE : retirer ces marques de commentaire (et data-pause sur la section) pour réactiver
       <li><a href="#/stress-pre-trauma" data-page="stress-pre-trauma">Stress pré-trauma</a></li>
+      -->
       <li><a href="#/zone-d-ombre" data-page="zone-d-ombre">Zone d’ombre</a></li>
       <li><a href="#/irm-kafkaien" data-page="irm-kafkaien">IRM Kafkaïen</a></li>
       <li><a href="#/biomorphies" data-page="biomorphies">Biomorphies</a></li>
@@ -293,7 +295,8 @@
         <!-- + images / vidéos de Crible ici -->
       </section>
 
-      <section class="page-sec" data-id="stress-pre-trauma" data-title="Stress pré-trauma">
+      <!-- EN PAUSE : supprimer l'attribut data-pause pour remettre la page en ligne -->
+      <section class="page-sec" data-id="stress-pre-trauma" data-title="Stress pré-trauma" data-pause>
         <p class="meta">Dispositif audiovisuel<br>Blender, Adobe Premiere and Ableton Live 12<br>Quatre écrans et système son<br>2026</p>
         <div class="prose">
           <p>Une installation audiovisuelle composée de plusieurs écrans aux fonctions complémentaires. À partir d’un ensemble d’entretiens réalisés dans différents quartiers de Paris, le dispositif met en scène une expérience d’écoute et de navigation à travers des récits individuels liés au contexte politique français et l’appréhension de celui-ci.</p>
@@ -717,7 +720,7 @@
    - l'accueil (#/ ou rien) réaffiche les tentacules
    ===================================================== */
 (() => {
-  const secs    = [...document.querySelectorAll('.page-sec')];
+  const secs    = [...document.querySelectorAll('.page-sec:not([data-pause])')];   // pages en pause : inaccessibles
   const page    = document.getElementById('page');
   const titleEl = document.getElementById('pageTitle');
   const navs    = [...document.querySelectorAll('.sidebar a[data-page]')];
