@@ -228,8 +228,9 @@
     </ul>
 
     <ul class="group">
-      <!-- le PDF doit être dans le même dossier que index.html -->
-      <li><a href="portfolio-laval-boursault.pdf" target="_blank" rel="noopener">Portfolio</a></li>
+      <!-- les PDF doivent être dans le même dossier que index.html ;
+           data-href-en = portfolio ouvert quand le site est en anglais -->
+      <li><a href="portfolio-laval-boursault.pdf" data-href-en="portfolio-laval-boursault-en.pdf" target="_blank" rel="noopener">Portfolio</a></li>
       <li><a href="#/contacts" data-page="contacts">Contacts</a></li>
       <li><a href="#/a-propos" data-page="a-propos">À propos</a></li>
       <li><a href="https://www.instagram.com/ex.bordure/" target="_blank" rel="noopener">Instagram</a></li>
@@ -703,6 +704,8 @@
     if (el.hasAttribute('title')) el.dataset.frTitle = el.getAttribute('title');
   });
   const buttons = [...document.querySelectorAll('.lang button')];
+  const hrefNodes = [...document.querySelectorAll('a[data-href-en]')];   // liens qui changent selon la langue
+  hrefNodes.forEach(a => { a.dataset.hrefFr = a.getAttribute('href'); });
 
   function apply(lang) {
     window.__lang = lang;
@@ -717,6 +720,7 @@
       if (el.dataset.frTitle !== undefined)
         el.setAttribute('title', (lang === 'en' && ALT[el.dataset.frTitle]) || el.dataset.frTitle);
     });
+    hrefNodes.forEach(a => a.setAttribute('href', lang === 'en' ? a.dataset.hrefEn : a.dataset.hrefFr));
     buttons.forEach(x => x.classList.toggle('on', x.dataset.lang === lang));
     window.dispatchEvent(new Event('langchange'));
     window.dispatchEvent(new Event('resize'));       // les tentacules relisent la position des liens
