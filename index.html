@@ -155,14 +155,14 @@
   .gallery { margin-top: 2em; max-width: 56em; }
   .gallery + .gallery { margin-top: 1.6em; }
   .gallery + .prose { margin-top: 2em; }
-  .gallery .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; align-items: start; }
-  .gallery .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Rangées d'images : le script C les découpe en lignes (3 images par ligne,
+     2 avec .two, toutes sur une ligne avec .fit). Sur chaque ligne, les images
+     ont la même hauteur et remplissent toute la largeur de la colonne. */
+  .gallery .row .line { display: flex; gap: 1em; align-items: flex-start; }
+  .gallery .row .line + .line { margin-top: 1em; }
+  .gallery .row .line img { flex: 1 1 0; min-width: 0; }
   .gallery img { display: block; width: 100%; height: auto; }
   .gallery .gcap { margin-top: 0.5em; font-size: 0.85em; color: #444; }
-  /* .row.fit : images côte à côte, même hauteur, sur toute la largeur de la colonne
-     (la largeur de chaque image est calculée d'après ses proportions, voir script C) */
-  .gallery .row.fit { display: flex; gap: 1em; align-items: flex-start; }
-  .gallery .row.fit img { flex: 1 1 0; min-width: 0; }
   /* .gallery.sep : trait de séparation au-dessus de l'œuvre */
   .gallery.sep { border-top: 1px solid var(--line); padding-top: 1.6em; }
   .media + .gallery.sep, .gallery.sep + .gallery.sep { margin-top: 1.6em; }
@@ -190,7 +190,6 @@
     .page-sec { padding-bottom: 2.5em; }
 
     .entry { grid-template-columns: minmax(0, 1fr); row-gap: 0.4em; }
-    .gallery .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .page-sec { font-size: 0.85em; }
   }
 </style>
@@ -777,12 +776,25 @@
 })();
 
 /* =====================================================
-   C. Rangées .row.fit : chaque image prend une largeur proportionnelle
-      à son format → toutes ont la même hauteur et la rangée remplit la colonne
+   C. Rangées d'images : même hauteur sur une ligne, largeur de la colonne
+   - .row       → lignes de 3 images
+   - .row.two   → lignes de 2 images
+   - .row.fit   → toutes les images sur une seule ligne
+   Chaque image prend une largeur proportionnelle à son format.
    ===================================================== */
-document.querySelectorAll('.gallery .row.fit img').forEach(img => {
-  const fit = () => { if (img.naturalWidth) img.style.flexGrow = img.naturalWidth / img.naturalHeight; };
-  if (img.complete) fit(); else img.addEventListener('load', fit);
+document.querySelectorAll('.gallery .row').forEach(row => {
+  const imgs = [...row.querySelectorAll(':scope > img')];
+  const per  = row.classList.contains('fit') ? imgs.length : row.classList.contains('two') ? 2 : 3;
+  for (let k = 0; k < imgs.length; k += per) {
+    const line = document.createElement('div');
+    line.className = 'line';
+    imgs.slice(k, k + per).forEach(img => line.appendChild(img));
+    row.appendChild(line);
+  }
+  imgs.forEach(img => {
+    const fit = () => { if (img.naturalWidth) img.style.flexGrow = img.naturalWidth / img.naturalHeight; };
+    if (img.complete) fit(); else img.addEventListener('load', fit);
+  });
 });
 
 /* =====================================================
